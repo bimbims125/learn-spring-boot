@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 
 @Controller
+@RequestMapping("/api/v1")
 public class MainController {
   @RequestMapping(value="/", method=RequestMethod.GET)
   @ResponseBody

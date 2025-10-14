@@ -2,80 +2,69 @@ package com.learn.learn_spring.controllers;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import com.learn.learn_spring.models.User;
+import org.springframework.http.ResponseEntity;
+// import org.springframework.http.HttpStatus;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
 import java.util.ArrayList;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+// Importing utility methods
+import static com.learn.learn_spring.utils.Utils.createResponse;
+import static com.learn.learn_spring.utils.Utils.createErrorResponse;
+
+import org.springframework.http.HttpStatus;
+
+
 
 @RestController
+@RequestMapping("/api/v1/users")
 public class UserController {
-  // Method 1: Return Map yang akan otomatis diconvert ke JSON
-  @GetMapping("/user")
-  public Map<String, Object> index(){
-    Map<String, Object> response = new HashMap<>();
-    response.put("message", "User Page");
-    response.put("status", "success");
-    response.put("timestamp", System.currentTimeMillis());
-    return response;
+
+  // GET ALL USERS
+  @GetMapping()
+  public ResponseEntity<Map<String, Object>> getAllUsers() {
+    List<Map<String, Object>> users = generateUsers(3);
+    return createResponse(users, users.size());
   }
 
-  // Method 2: Return object custom
-  @GetMapping("/user/{id}")
-  public Map<String, Object> show(@PathVariable String id){
+  @GetMapping("/{id}")
+  public ResponseEntity<Map<String, Object>> getUserById(@PathVariable Long id) {
+    try{
+      if(id <= 0) {
+        return createErrorResponse("Invalid user ID", HttpStatus.BAD_REQUEST);
+      }
+      // Simulate a scenario where users with ID > 10 do not exist
+      if (id > 10) {
+        return createErrorResponse("User not found with ID: " + id, HttpStatus.NOT_FOUND);
+      }
+      Map<String, Object> user = createUser(id);
+      return createResponse(user, null);
+    }catch(Exception e){
+      return createErrorResponse("Internal Server Error", HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  }
+
+  // Helper method to generate a list of users
+  private List<Map<String, Object>> generateUsers(int count) {
+    List<Map<String, Object>> users = new ArrayList<>();
+    for(int i = 1; i <= count; i++) {
+      users.add(createUser((long)i));
+    }
+    return users;
+  }
+
+  // Helper method to create a single user
+  private Map<String, Object> createUser(Long id) {
     Map<String, Object> user = new HashMap<>();
     user.put("id", id);
     user.put("name", "User " + id);
     user.put("email", "user" + id + "@example.com");
     user.put("status", "active");
-
-    Map<String, Object> response = new HashMap<>();
-    response.put("data", user);
-    response.put("message", "User found");
-    response.put("success", true);
-
-    return response;
+    return user;
   }
-
-  // Method 3: Return List untuk multiple data
-  @GetMapping("/users")
-  public Map<String, Object> getAllUsers(){
-    List<Map<String, Object>> users = new ArrayList<>();
-
-    // Sample data
-    for(int i = 1; i <= 3; i++){
-      Map<String, Object> user = new HashMap<>();
-      user.put("id", i);
-      user.put("name", "User " + i);
-      user.put("email", "user" + i + "@example.com");
-      users.add(user);
-    }
-
-    Map<String, Object> response = new HashMap<>();
-    response.put("data", users);
-    response.put("total", users.size());
-    response.put("success", true);
-
-    return response;
-  }
-
-  // Method 4: Return User object langsung (akan otomatis jadi JSON)
-  @GetMapping("/user/{id}/profile")
-  public User getUserProfile(@PathVariable Long id){
-    return new User(id, "User " + id, "user" + id + "@example.com", "active");
-  }
-
-  // Method 5: Return List User objects
-  @GetMapping("/users/list")
-  public List<User> getUsersList(){
-    List<User> users = new ArrayList<>();
-    users.add(new User(1L, "John Doe", "john@example.com", "active"));
-    users.add(new User(2L, "Jane Smith", "jane@example.com", "inactive"));
-    users.add(new User(3L, "Bob Johnson", "bob@example.com", "active"));
-
-    return users;
-  }
-
 
 
 }
